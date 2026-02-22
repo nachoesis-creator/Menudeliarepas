@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Deli Arepas Gourmet - Menú Completo</title>
+    <style>
+        :root {
+            --negro: #121212;
+            --dorado: #d4af37;
+            --blanco: #ffffff;
+            --gris-oscuro: #1e1e1e;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, sans-serif;
+            background-color: var(--negro);
+            color: var(--blanco);
+            margin: 0;
+            padding-bottom: 100px;
+        }
+
+        header {
+            background: linear-gradient(rgba(0,0,0,0.85), rgba(0,0,0,0.85)), url('https://images.unsplash.com/photo-1541510912111-8db34b56df4a?q=80&w=1000');
+            background-size: cover;
+            text-align: center;
+            padding: 40px 20px;
+            border-bottom: 4px solid var(--dorado);
+        }
+
+        .logo-text {
+            font-family: 'Brush Script MT', cursive;
+            font-size: 3.2rem;
+            color: var(--dorado);
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+
+        .container { max-width: 600px; margin: auto; padding: 15px; }
+
+        .especial-del-dia {
+            background: var(--dorado);
+            color: var(--negro);
+            padding: 18px;
+            border-radius: 15px;
+            text-align: center;
+            margin-bottom: 30px;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.2);
+        }
+
+        h2 { 
+            color: var(--dorado); 
+            border-bottom: 2px solid var(--dorado); 
+            padding-bottom: 5px; 
+            text-transform: uppercase; 
+            font-size: 1.4rem;
+            margin-top: 35px;
+        }
+
+        .item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--gris-oscuro);
+            padding: 14px;
+            border-radius: 10px;
+            margin-bottom: 12px;
+            border-left: 5px solid var(--dorado);
+        }
+
+        .item-info { flex: 1; padding-right: 10px; }
+        .item-name { font-weight: bold; font-size: 1.1rem; display: block; color: var(--blanco); }
+        .item-desc { font-size: 0.85rem; color: #aaa; margin-top: 3px; display: block; }
+        .item-price { color: var(--dorado); font-weight: bold; font-size: 1.1rem; white-space: nowrap; }
+
+        /* Admin */
+        #btn-admin-trigger {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            background: rgba(212, 175, 55, 0.9);
+            color: var(--negro);
+            border: none;
+            padding: 12px 20px;
+            border-radius: 50px;
+            font-weight: bold;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        #admin-panel {
+            display: none;
+            background: #fff;
+            color: #333;
+            padding: 20px;
+            position: fixed;
+            top: 10%;
+            left: 5%;
+            right: 5%;
+            bottom: 10%;
+            z-index: 1000;
+            border-radius: 20px;
+            overflow-y: auto;
+            box-shadow: 0 0 20px rgba(0,0,0,0.8);
+        }
+
+        .admin-input { width: 100%; padding: 10px; margin: 8px 0; border: 1px solid #ccc; border-radius: 5px; }
+        .btn-action { width: 100%; padding: 12px; border: none; border-radius: 5px; font-weight: bold; margin-top: 10px; cursor: pointer; }
+        .btn-save { background: #27ae60; color: white; }
+        .btn-close { background: #e74c3c; color: white; }
+        .btn-del { background: #ff4444; color: white; padding: 4px 8px; font-size: 0.7rem; border-radius: 4px; border: none; margin-top: 5px; }
+
+        .footer-info { text-align: center; color: var(--dorado); margin-top: 40px; font-size: 0.9rem; line-height: 1.6; }
+    </style>
+</head>
+<body>
+
+<header>
+    <p style="margin:0; color:var(--dorado); letter-spacing: 2px;">DELI AREPAS GOURMET</p>
+    <h1 class="logo-text">Nuestro Menú</h1>
+</header>
+
+<div class="container">
+    <div id="display-especial" class="especial-del-dia"></div>
+
+    <div id="menu-sections"></div>
+
+    <div class="footer-info">
+        📍 Calle 48C #66-03, Laureles Estadio<br>
+        📞 Domicilios: 321 762 6977<br>
+        <small>© 2026 Deli Arepas Gourmet</small>
+    </div>
+</div>
+
+<button id="btn-admin-trigger" onclick="verificarPass()">🔐 ADMIN</button>
+
+<div id="admin-panel">
+    <button class="btn-action btn-close" onclick="cerrarAdmin()">CERRAR PANEL</button>
+    <h3>Configurar Plato Especial</h3>
+    <input type="text" id="input-especial" class="admin-input" placeholder="Nombre del especial">
+    <input type="text" id="precio-especial" class="admin-input" placeholder="Precio (ej: 25.000)">
+    <button class="btn-action btn-save" onclick="saveEspecial()">Actualizar Especial</button>
+    
+    <hr style="margin: 25px 0;">
+    
+    <h3>Añadir Nuevo Producto</h3>
+    <select id="prod-cat" class="admin-input">
+        <option value="Planchitas">Planchitas</option>
+        <option value="Arepas">Arepas</option>
+        <option value="Hamburguesas">Hamburguesas</option>
+        <option value="Pa' Picar">Pa' Picar</option>
+        <option value="Bebidas">Bebidas</option>
+        <option value="Adiciones">Adiciones</option>
+    </select>
+    <input type="text" id="prod-name" class="admin-input" placeholder="Nombre del plato">
+    <input type="text" id="prod-desc" class="admin-input" placeholder="Descripción">
+    <input type="text" id="prod-price" class="admin-input" placeholder="Precio">
+    <button class="btn-action btn-save" onclick="addProduct()">Guardar en Menú</button>
+</div>
+
+<script>
+    // BASE DE DATOS ORIGINAL COMPLETA
+    const defaultData = {
+        especial: { nombre: "🔥 Arepa Pabellón + Jugo", precio: "28.000" },
+        categorias: {
+            "Planchitas": [
+                { nombre: "Carne de res", desc: "Acompañada de papas a la francesa y ensalada", precio: "29.900" },
+                { nombre: "Lomo de cerdo", desc: "Acompañada de papas a la francesa y ensalada", precio: "22.900" },
+                { nombre: "Pollo", desc: "Acompañada de papas a la francesa y ensalada", precio: "24.900" }
+            ],
+            "Arepas": [
+                { nombre: "Vegetariana", desc: "Opción saludable", precio: "16.000" },
+                { nombre: "La Reina", desc: "Pollo, mozzarella y aguacate", precio: "24.000" },
+                { nombre: "El Rey", desc: "Pernil de cerdo desmechado, mozzarella y aguacate", precio: "25.000" },
+                { nombre: "Chicharronada", desc: "Chicharrón, aguacate y mozzarella", precio: "26.000" },
+                { nombre: "Llanera", desc: "Chorizo, mozzarella y tomate", precio: "24.000" },
+                { nombre: "Pabellón", desc: "Carne desmechada, caraota, aguacate, mozzarella y maduro", precio: "28.000" },
+                { nombre: "Granjera", desc: "Pollo, mozzarella y maíz", precio: "24.000" }
+            ],
+            "Hamburguesas": [
+                { nombre: "Hamburguesa Clásica", desc: "100% res, tomate, lechuga, cebolla y salsa", precio: "23.000" },
+                { nombre: "Hamburguesa Pollo", desc: "Pollo, tomate, lechuga, cebolla, mozzarella y salsa", precio: "25.000" },
+                { nombre: "Hamburguesa Especial", desc: "100% res, tomate, lechuga, cebolla, mozzarella, tocineta y salsa", precio: "29.000" }
+            ],
+            "Pa' Picar": [
+                { nombre: "Papas Deli", desc: "300g de papas, mozzarella y salsa de la casa", precio: "14.900" },
+                { nombre: "Papas Francesa Grandes", desc: "Porción grande", precio: "8.000" },
+                { nombre: "Papas Francesa Medianas", desc: "Porción mediana", precio: "6.000" }
+            ],
+            "Adiciones": [
+                { nombre: "Carne de res", desc: "", precio: "15.000" },
+                { nombre: "Chicharrón", desc: "", precio: "13.000" },
+                { nombre: "Chorizo", desc: "", precio: "7.900" },
+                { nombre: "Tocineta", desc: "", precio: "6.000" },
+                { nombre: "Aguacate / Maíz", desc: "", precio: "3.500" },
+                { nombre: "Mozzarella", desc: "", precio: "4.900" }
+            ],
+            "Bebidas": [
+                { nombre: "Jugos Naturales (Agua)", desc: "Mango, Mora, Guanábana, Maracuyá", precio: "9.000" },
+                { nombre: "Jugos Naturales (Leche)", desc: "Mango, Mora, Guanábana, Maracuyá", precio: "10.000" },
+                { nombre: "Limonada Natural", desc: "Agua / Leche", precio: "7.000 / 8.000" },
+                { nombre: "Gaseosas", desc: "Coca-cola, Sprite, Cuatro, Premio", precio: "5.500" },
+                { nombre: "Cervezas Nacionales", desc: "Águila, Pilsen, Club Dorada/Roja", precio: "6.500" },
+                { nombre: "Cerveza Corona", desc: "Botella", precio: "12.000" }
+            ]
+        }
+    };
+
+    let menuData = JSON.parse(localStorage.getItem('deliMenu')) || defaultData;
+
+    function verificarPass() {
+        const p = prompt("Contraseña de Administrador:");
+        if (p === "123456") {
+            document.getElementById('admin-panel').style.display = 'block';
+            renderMenu();
+        } else { alert("Acceso denegado"); }
+    }
+
+    function cerrarAdmin() { document.getElementById('admin-panel').style.display = 'none'; renderMenu(); }
+
+    function renderMenu() {
+        document.getElementById('display-especial').innerHTML = `
+            <div style="font-size:0.8rem; letter-spacing:1px">ESPECIAL DEL DÍA</div>
+            <div style="font-size:1.6rem; margin: 5px 0;">${menuData.especial.nombre}</div>
+            <div style="font-size:1.3rem;">$${menuData.especial.precio}</div>
+        `;
+
+        const container = document.getElementById('menu-sections');
+        container.innerHTML = '';
+        const isAdmin = document.getElementById('admin-panel').style.display === 'block';
+
+        for (const [cat, items] of Object.entries(menuData.categorias)) {
+            let html = `<h2>${cat}</h2>`;
+            items.forEach((item, index) => {
+                html += `
+                    <div class="item">
+                        <div class="item-info">
+                            <span class="item-name">${item.nombre}</span>
+                            <span class="item-desc">${item.desc}</span>
+                            ${isAdmin ? `<button class="btn-del" onclick="deleteProduct('${cat}', ${index})">BORRAR X</button>` : ''}
+                        </div>
+                        <div class="item-price">$${item.precio}</div>
+                    </div>
+                `;
+            });
+            container.innerHTML += html;
+        }
+        localStorage.setItem('deliMenu', JSON.stringify(menuData));
+    }
+
+    function saveEspecial() {
+        const n = document.getElementById('input-especial').value;
+        const p = document.getElementById('precio-especial').value;
+        if(n && p) { menuData.especial = { nombre: n, precio: p }; renderMenu(); alert("¡Especial actualizado!"); }
+    }
+
+    function addProduct() {
+        const cat = document.getElementById('prod-cat').value;
+        const nom = document.getElementById('prod-name').value;
+        const des = document.getElementById('prod-desc').value;
+        const pre = document.getElementById('prod-price').value;
+        if(nom && pre) {
+            menuData.categorias[cat].push({ nombre: nom, desc: des, precio: pre });
+            renderMenu();
+            alert("Producto agregado");
+        }
+    }
+
+    function deleteProduct(cat, idx) {
+        if(confirm("¿Seguro que quieres borrar este plato?")) {
+            menuData.categorias[cat].splice(idx, 1);
+            renderMenu();
+        }
+    }
+
+    renderMenu();
+</script>
+
+</body>
+</html>
